@@ -1,1151 +1,131 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b1020">
-<title>SudokuVerse | Play Sudoku Online</title>
+/* AUDIO - IMPROVED SUDOKUVERSE SOUND */
 
-<style>
-:root {
-  --bg:#0b1020;
-  --panel:#151f36;
-  --panel2:#1d2945;
-  --border:#34415e;
-  --text:#f4f6ff;
-  --muted:#9aa8c5;
-  --purple:#8b5cf6;
-  --cyan:#22d3ee;
-  --green:#34d399;
-  --red:#fb7185;
-}
-
-* { box-sizing:border-box; }
-
-body {
-  margin:0;
-  min-height:100vh;
-  background:radial-gradient(ellipse at top,#26315b 0%,var(--bg) 55%);
-  color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
-}
-
-button,select { font:inherit; }
-button { cursor:pointer; }
-
-.container {
-  max-width:1100px;
-  margin:auto;
-  padding:24px 18px 45px;
-}
-
-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin-bottom:35px;
-}
-
-.brand {
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-
-.logo {
-  width:46px;
-  height:46px;
-  border-radius:14px;
-  display:grid;
-  place-items:center;
-  font-size:25px;
-  background:linear-gradient(135deg,var(--purple),var(--cyan));
-}
-
-.brand h1 { margin:0;font-size:23px; }
-.brand p { margin:4px 0 0;color:var(--muted);font-size:12px; }
-
-.hero {
-  text-align:center;
-  margin-bottom:28px;
-}
-
-.hero small {
-  color:var(--cyan);
-  letter-spacing:2px;
-  font-weight:bold;
-}
-
-.hero h2 {
-  font-size:clamp(28px,5vw,42px);
-  margin:12px 0;
-}
-
-.hero p { color:var(--muted); }
-
-.layout {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 290px;
-  gap:18px;
-  align-items:start;
-}
-
-.panel {
-  background:linear-gradient(145deg,#18233b,#111a2e);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:18px;
-  box-shadow:0 15px 40px #0003;
-}
-
-.board-heading {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  margin-bottom:15px;
-}
-
-#difficultyLabel {
-  color:var(--cyan);
-  font-size:12px;
-}
-
-#board {
-  width:min(100%,520px);
-  aspect-ratio:1;
-  margin:auto;
-  display:grid;
-  grid-template-columns:repeat(9,1fr);
-  grid-template-rows:repeat(9,1fr);
-  border:2px solid #8494b5;
-  border-radius:6px;
-  overflow:hidden;
-}
-
-.cell {
-  min-width:0;
-  min-height:0;
-  border:0;
-  border-right:1px solid #354361;
-  border-bottom:1px solid #354361;
-  background:#111c32;
-  color:#e9edff;
-  font-size:clamp(15px,3vw,25px);
-  font-weight:bold;
-  padding:0;
-}
-
-.cell:nth-child(3n) { border-right:2px solid #8494b5; }
-.cell:nth-child(n+19):nth-child(-n+27),
-.cell:nth-child(n+46):nth-child(-n+54) {
-  border-bottom:2px solid #8494b5;
-}
-.cell:nth-child(9n) { border-right:0; }
-.cell:nth-child(n+73) { border-bottom:0; }
-
-.cell.fixed {
-  background:#1b2944;
-  color:white;
-}
-
-.cell.selected {
-  background:#6045a8 !important;
-  outline:2px solid #bba6ff;
-  outline-offset:-2px;
-}
-
-.cell.peer { background:#253452; }
-.cell.same { background:#24506a;color:#8af0ff; }
-.cell.error { background:#48253a;color:var(--red); }
-
-.numbers {
-  display:grid;
-  grid-template-columns:repeat(9,1fr);
-  gap:6px;
-  margin-top:15px;
-}
-
-.num {
-  background:#1d2b47;
-  border:1px solid var(--border);
-  color:white;
-  border-radius:9px;
-  padding:11px 0;
-  font-weight:bold;
-  font-size:17px;
-}
-
-.num:hover { background:var(--purple); }
-
-.actions {
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:8px;
-  margin-top:15px;
-}
-
-.btn {
-  background:#202e4b;
-  border:1px solid var(--border);
-  color:white;
-  border-radius:10px;
-  padding:10px 14px;
-}
-
-.btn:hover { border-color:var(--cyan); }
-
-.primary {
-  background:linear-gradient(110deg,var(--purple),#6551d5);
-  border:0;
-  border-radius:10px;
-  padding:11px 17px;
-  color:white;
-  font-weight:bold;
-}
-
-.primary:hover { filter:brightness(1.15); }
-
-.message {
-  text-align:center;
-  color:var(--muted);
-  font-size:13px;
-  margin:15px 0 0;
-  min-height:20px;
-}
-
-.message.good { color:var(--green); }
-.message.bad { color:var(--red); }
-
-.side {
-  display:grid;
-  gap:15px;
-}
-
-.panel h3 { margin:0 0 15px;font-size:15px; }
-
-label {
-  display:block;
-  color:var(--muted);
-  font-size:12px;
-  margin-bottom:7px;
-}
-
-select {
-  width:100%;
-  background:#101a2e;
-  border:1px solid var(--border);
-  border-radius:9px;
-  padding:11px;
-  color:white;
-  margin-bottom:13px;
-}
-
-.full { width:100%; }
-
-.option {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:11px 0;
-  border-top:1px solid var(--border);
-  font-size:13px;
-  gap:8px;
-}
-
-.switch {
-  width:42px;
-  height:24px;
-  border:0;
-  border-radius:20px;
-  background:#46536d;
-  position:relative;
-}
-
-.switch::after {
-  content:"";
-  position:absolute;
-  width:18px;
-  height:18px;
-  background:white;
-  border-radius:50%;
-  top:3px;
-  left:3px;
-  transition:.2s;
-}
-
-.switch.on { background:var(--purple); }
-.switch.on::after { left:21px; }
-
-.stats {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:9px;
-}
-
-.stat {
-  padding:12px;
-  border-radius:10px;
-  background:#101a2e;
-  border:1px solid #293957;
-}
-
-.stat span {
-  display:block;
-  color:var(--muted);
-  font-size:11px;
-}
-
-.stat strong {
-  display:block;
-  font-size:21px;
-  margin-top:5px;
-}
-
-.note {
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.5;
-}
-
-footer {
-  text-align:center;
-  color:#8290ad;
-  font-size:12px;
-  margin-top:30px;
-}
-
-.modal {
-  position:fixed;
-  inset:0;
-  background:#050914dd;
-  display:none;
-  place-items:center;
-  padding:20px;
-  z-index:10;
-}
-
-.modal.show { display:grid; }
-
-.modal-content {
-  background:#192541;
-  border:1px solid #7059a9;
-  border-radius:20px;
-  max-width:390px;
-  width:100%;
-  text-align:center;
-  padding:30px;
-}
-
-.modal-content h2 { margin:10px 0; }
-.modal-content p { color:var(--muted);line-height:1.5; }
-.trophy { font-size:50px; }
-
-@media(max-width:780px) {
-  .layout { grid-template-columns:1fr; }
-  .side { grid-template-columns:1fr 1fr; }
-  .side .panel:first-child { grid-column:1/-1; }
-}
-
-@media(max-width:480px) {
-  .container { padding:14px 9px 30px; }
-  .panel { padding:12px; }
-  .side { grid-template-columns:1fr; }
-  .cell { font-size:clamp(14px,4vw,21px); }
-  .num { padding:9px 0; }
-  .brand h1 { font-size:19px; }
-}
-</style>
-</head>
-
-<body>
-<div class="container">
-
-<header>
-  <div class="brand">
-    <div class="logo">▦</div>
-    <div>
-      <h1>SudokuVerse</h1>
-      <p>Find your flow. One square at a time.</p>
-    </div>
-  </div>
-  <button class="btn" id="soundBtn">♫ Sound: On</button>
-</header>
-
-<section class="hero">
-  <small>YOUR DAILY BRAIN BREAK</small>
-  <h2>A little logic goes a long way.</h2>
-  <p>Fresh puzzles. Calm focus. Your next favourite challenge.</p>
-</section>
-
-<div class="layout">
-
-<section class="panel">
-  <div class="board-heading">
-    <strong id="gameTitle">New Puzzle</strong>
-    <span id="difficultyLabel">Easy</span>
-  </div>
-
-  <div id="board"></div>
-  <div class="numbers" id="numbers"></div>
-
-  <div class="actions">
-    <button class="btn" id="erase">⌫ Erase</button>
-    <button class="btn" id="hint">✦ Hint</button>
-    <button class="btn" id="check">✓ Check</button>
-    <button class="btn" id="restart">↻ Restart</button>
-    <button class="primary" id="newGame">New Game</button>
-  </div>
-
-  <div class="message" id="message">
-    Choose a square, then choose a number.
-  </div>
-</section>
-
-<aside class="side">
-
-<section class="panel">
-  <h3>Game Setup</h3>
-
-  <label for="difficulty">Difficulty</label>
-  <select id="difficulty">
-    <option value="easy">Easy</option>
-    <option value="medium">Medium</option>
-    <option value="hard">Hard</option>
-  </select>
-
-  <button class="primary full" id="daily">
-    ☀ Play Today's Challenge
-  </button>
-
-  <p class="note" id="dailyDate"></p>
-
-  <div class="option">
-    <span>Hints</span>
-    <button class="switch on" id="hintToggle"></button>
-  </div>
-
-  <div class="option">
-    <span>Auto-check entries</span>
-    <button class="switch on" id="autoToggle"></button>
-  </div>
-
-  <div class="option">
-    <span>Highlight matching numbers</span>
-    <button class="switch on" id="highlightToggle"></button>
-  </div>
-
-  <div class="option">
-    <span>Sound effects</span>
-    <button class="switch on" id="effectsToggle"></button>
-  </div>
-
-  <div class="option">
-    <span>Background ambience</span>
-    <button class="switch on" id="musicToggle"></button>
-  </div>
-</section>
-
-<section class="panel">
-  <h3>Your Session</h3>
-
-  <div class="stats">
-    <div class="stat">
-      <span>Time</span>
-      <strong id="timer">00:00</strong>
-    </div>
-    <div class="stat">
-      <span>Mistakes</span>
-      <strong id="mistakes">0</strong>
-    </div>
-    <div class="stat">
-      <span>Filled Cells</span>
-      <strong id="filled">0/81</strong>
-    </div>
-    <div class="stat">
-      <span>Best Time</span>
-      <strong id="best">—</strong>
-    </div>
-  </div>
-
-  <p class="note">
-    Your personal best is saved in this browser.
-    No account required.
-  </p>
-</section>
-
-</aside>
-</div>
-
-<footer>
-  SudokuVerse · Made for curious minds
-</footer>
-</div>
-
-<div class="modal" id="winModal">
-  <div class="modal-content">
-    <div class="trophy">🏆</div>
-    <h2>Brilliant Work!</h2>
-    <p id="winText">You completed the puzzle!</p>
-    <button class="primary" id="playNext">Play Next Puzzle →</button>
-  </div>
-</div>
-
-<script>
-const $ = id => document.getElementById(id);
-
-let puzzle = [];
-let solution = [];
-let grid = [];
-let selected = -1;
-let mistakes = 0;
-let started = 0;
-let elapsed = 0;
-let timerInterval = null;
-
-let hints = true;
-let autoCheck = true;
-let highlight = true;
-let sound = true;
-let effects = true;
-let music = true;
-
-let audioContext = null;
-let musicInterval = null;
-
-const BEST_KEY = "sudokuverse-best-v1";
-
-/* RANDOM NUMBER GENERATOR */
-
-function randomGenerator(seed) {
-  let value = seed >>> 0;
-
-  return function() {
-    value += 0x6D2B79F5;
-
-    let t = value;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffle(array, random) {
-  for(let i = array.length - 1; i > 0; i--) {
-    let j = Math.floor(random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
-  }
-  return array;
-}
-
-/* SUDOKU RULES */
-
-function valid(board, position, number) {
-  const row = Math.floor(position / 9);
-  const col = position % 9;
-
-  for(let i = 0; i < 9; i++) {
-    if(board[row * 9 + i] === number) return false;
-    if(board[i * 9 + col] === number) return false;
-  }
-
-  const startRow = Math.floor(row / 3) * 3;
-  const startCol = Math.floor(col / 3) * 3;
-
-  for(let r = startRow; r < startRow + 3; r++) {
-    for(let c = startCol; c < startCol + 3; c++) {
-      if(board[r * 9 + c] === number) return false;
-    }
-  }
-
-  return true;
-}
-
-/* SOLVE AND COUNT SOLUTIONS */
-
-function countSolutions(board, random, limit = 2) {
-  let count = 0;
-
-  function search() {
-    let bestPosition = -1;
-    let bestOptions = null;
-
-    for(let p = 0; p < 81; p++) {
-      if(board[p] !== 0) continue;
-
-      let options = [];
-
-      for(let n = 1; n <= 9; n++) {
-        if(valid(board, p, n)) options.push(n);
-      }
-
-      if(options.length === 0) return;
-
-      if(bestOptions === null ||
-         options.length < bestOptions.length) {
-        bestPosition = p;
-        bestOptions = options;
-      }
-
-      if(options.length === 1) break;
-    }
-
-    if(bestPosition === -1) {
-      count++;
-      return;
-    }
-
-    shuffle(bestOptions, random);
-
-    for(const number of bestOptions) {
-      board[bestPosition] = number;
-      search();
-      board[bestPosition] = 0;
-
-      if(count >= limit) return;
-    }
-  }
-
-  search();
-  return count;
-}
-
-/* GENERATE A COMPLETE SOLVED BOARD */
-
-function generateSolution(random) {
-  const board = Array(81).fill(0);
-
-  function fill(position) {
-    if(position === 81) return true;
-
-    const numbers = shuffle(
-      [1,2,3,4,5,6,7,8,9],
-      random
-    );
-
-    for(const number of numbers) {
-      if(valid(board, position, number)) {
-        board[position] = number;
-
-        if(fill(position + 1)) return true;
-
-        board[position] = 0;
-      }
-    }
-
-    return false;
-  }
-
-  fill(0);
-  return board;
-}
-
-/* GENERATE A PUZZLE WITH ONE SOLUTION */
-
-function generatePuzzle(level, seed) {
-  const random = randomGenerator(seed);
-  const answer = generateSolution(random);
-  const board = answer.slice();
-
-  const targets = {
-    easy: 38,
-    medium: 48,
-    hard: 54
-  };
-
-  const positions = shuffle(
-    Array.from({length:81}, (_,i) => i),
-    random
-  );
-
-  let removed = 0;
-
-  for(const position of positions) {
-    if(removed >= targets[level]) break;
-
-    const old = board[position];
-    board[position] = 0;
-
-    const test = board.slice();
-
-    if(countSolutions(
-      test,
-      randomGenerator(seed + position + old),
-      2
-    ) !== 1) {
-      board[position] = old;
-    } else {
-      removed++;
-    }
-  }
-
-  return [board, answer];
-}
-
-/* AUDIO */
-
-function beep(frequency = 440, duration = 0.08) {
-  if(!sound || !effects) return;
-
+function getAudioContext() {
   try {
     audioContext = audioContext ||
       new (window.AudioContext || window.webkitAudioContext)();
 
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
 
-    oscillator.frequency.value = frequency;
-    gain.gain.value = 0.035;
+    return audioContext;
+  } catch (error) {
+    return null;
+  }
+}
 
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
+function playTone(frequency, duration = 0.16, volume = 0.045, type = "sine", delay = 0) {
+  const context = getAudioContext();
+  if (!context) return;
 
-    oscillator.start();
-    oscillator.stop(audioContext.currentTime + duration);
-  } catch(error) {}
+  const startAt = context.currentTime + delay;
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, startAt);
+
+  gain.gain.setValueAtTime(0.0001, startAt);
+  gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+
+  oscillator.start(startAt);
+  oscillator.stop(startAt + duration + 0.03);
+}
+
+function beep(frequency = 440, duration = 0.12) {
+  if (!sound || !effects) return;
+  playTone(frequency, duration, 0.035, "sine");
+}
+
+function playSound(kind) {
+  if (!sound || !effects) return;
+
+  const sounds = {
+    select: [
+      [520, 0.07, 0.025, "sine", 0]
+    ],
+    correct: [
+      [523, 0.12, 0.035, "sine", 0],
+      [659, 0.15, 0.035, "sine", 0.09]
+    ],
+    wrong: [
+      [220, 0.13, 0.035, "triangle", 0],
+      [165, 0.18, 0.025, "triangle", 0.1]
+    ],
+    hint: [
+      [587, 0.12, 0.03, "sine", 0],
+      [784, 0.2, 0.035, "sine", 0.1]
+    ],
+    win: [
+      [523, 0.18, 0.035, "sine", 0],
+      [659, 0.18, 0.035, "sine", 0.13],
+      [784, 0.2, 0.04, "sine", 0.26],
+      [1047, 0.34, 0.04, "sine", 0.4]
+    ]
+  };
+
+  (sounds[kind] || []).forEach(note => {
+    playTone(note[0], note[1], note[2], note[3], note[4]);
+  });
 }
 
 function stopMusic() {
-  if(musicInterval) clearInterval(musicInterval);
+  if (musicInterval) clearInterval(musicInterval);
   musicInterval = null;
 }
 
 function startMusic() {
   stopMusic();
 
-  if(!sound || !music) return;
+  if (!sound || !music) return;
 
-  const notes = [130.81,164.81,196,246.94];
-  let index = 0;
+  const context = getAudioContext();
+  if (!context) return;
 
-  try {
-    audioContext = audioContext ||
-      new (window.AudioContext || window.webkitAudioContext)();
+  const chords = [
+    [130.81, 164.81, 196],
+    [110, 146.83, 174.61],
+    [123.47, 155.56, 185],
+    [98, 130.81, 164.81]
+  ];
 
-    musicInterval = setInterval(() => {
-      if(!sound || !music) return;
+  let chordIndex = 0;
 
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
+  const playChord = () => {
+    if (!sound || !music) return;
 
-      oscillator.type = "sine";
-      oscillator.frequency.value = notes[index++ % notes.length];
-      gain.gain.value = 0.008;
+    const now = context.currentTime;
 
-      oscillator.connect(gain);
-      gain.connect(audioContext.destination);
+    chords[chordIndex++ % chords.length].forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const filter = context.createBiquadFilter();
 
-      oscillator.start();
-      oscillator.stop(audioContext.currentTime + 1.3);
-    }, 2200);
-  } catch(error) {}
-}
+      oscillator.type = index === 0 ? "sine" : "triangle";
+      oscillator.frequency.value = frequency;
 
-/* TIMER AND STATISTICS */
+      filter.type = "lowpass";
+      filter.frequency.value = 520;
 
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const remaining = seconds % 60;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.006, now + 0.7);
+      gain.gain.linearRampToValueAtTime(0.0001, now + 3.4);
 
-  return String(minutes).padStart(2,"0") +
-    ":" + String(remaining).padStart(2,"0");
-}
+      oscillator.connect(filter);
+      filter.connect(gain);
+      gain.connect(context.destination);
 
-function updateStats() {
-  const filled = grid.filter(Boolean).length;
-
-  $("filled").textContent = filled + "/81";
-  $("mistakes").textContent = mistakes;
-
-  const currentTime = elapsed +
-    Math.floor((Date.now() - started) / 1000);
-
-  $("timer").textContent = formatTime(currentTime);
-
-  const records = JSON.parse(
-    localStorage.getItem(BEST_KEY) || "{}"
-  );
-
-  const best = records[$("difficulty").value];
-
-  $("best").textContent = best
-    ? formatTime(best)
-    : "—";
-}
-
-/* DRAW BOARD */
-
-function renderBoard() {
-  const boardElement = $("board");
-  boardElement.innerHTML = "";
-
-  for(let position = 0; position < 81; position++) {
-    const row = Math.floor(position / 9);
-    const col = position % 9;
-    const cell = document.createElement("button");
-
-    cell.className = "cell";
-    cell.type = "button";
-
-    if(puzzle[position] !== 0) {
-      cell.classList.add("fixed");
-    }
-
-    if(position === selected) {
-      cell.classList.add("selected");
-    }
-
-    if(selected >= 0) {
-      const sr = Math.floor(selected / 9);
-      const sc = selected % 9;
-
-      if(row === sr || col === sc ||
-        (Math.floor(row/3) === Math.floor(sr/3) &&
-         Math.floor(col/3) === Math.floor(sc/3))) {
-        cell.classList.add("peer");
-      }
-
-      if(highlight && grid[position] &&
-         grid[position] === grid[selected]) {
-        cell.classList.add("same");
-      }
-    }
-
-    const value = grid[position];
-
-    if(value !== 0) cell.textContent = value;
-
-    if(value && puzzle[position] === 0 &&
-       autoCheck && value !== solution[position]) {
-      cell.classList.add("error");
-    }
-
-    cell.setAttribute(
-      "aria-label",
-      "Row " + (row+1) +
-      ", column " + (col+1) +
-      ", " + (value || "empty")
-    );
-
-    cell.addEventListener("click", () => {
-      selected = position;
-      renderBoard();
-      beep(520,0.04);
+      oscillator.start(now);
+      oscillator.stop(now + 3.5);
     });
+  };
 
-    boardElement.appendChild(cell);
-  }
+  playChord();
+  musicInterval = setInterval(playChord, 3500);
 }
-
-/* NUMBER PAD */
-
-function createNumberPad() {
-  const pad = $("numbers");
-  pad.innerHTML = "";
-
-  for(let number = 1; number <= 9; number++) {
-    const button = document.createElement("button");
-
-    button.className = "num";
-    button.textContent = number;
-
-    button.addEventListener("click", () => {
-      enterNumber(number);
-    });
-
-    pad.appendChild(button);
-  }
-}
-
-/* ENTER NUMBER */
-
-function enterNumber(number) {
-  if(selected < 0) {
-    showMessage("Choose an empty square first.");
-    return;
-  }
-
-  if(puzzle[selected] !== 0) {
-    showMessage("You cannot change a fixed number.");
-    return;
-  }
-
-  grid[selected] = number;
-
-  if(number !== 0 && number !== solution[selected]) {
-    mistakes++;
-    showMessage("Not quite! Keep trying.", "bad");
-    beep(180,0.12);
-  } else {
-    showMessage(
-      number ? "Nice move!" : "Number erased.",
-      "good"
-    );
-    beep(650,0.06);
-  }
-
-  renderBoard();
-  updateStats();
-
-  if(grid.every((value,index) =>
-    value === solution[index])) {
-    completeGame();
-  }
-}
-
-/* HINT */
-
-function giveHint() {
-  if(!hints) {
-    showMessage("Enable hints in Game Setup first.");
-    return;
-  }
-
-  if(selected < 0 || puzzle[selected] !== 0) {
-    selected = grid.findIndex(
-      (value,index) => value === 0 && puzzle[index] === 0
-    );
-  }
-
-  if(selected < 0) return;
-
-  grid[selected] = solution[selected];
-
-  renderBoard();
-  updateStats();
-
-  showMessage("Here's a little help!", "good");
-  beep(760,0.12);
-
-  if(grid.every((value,index) =>
-    value === solution[index])) {
-    completeGame();
-  }
-}
-
-/* CHECK */
-
-function checkBoard() {
-  let wrong = 0;
-
-  grid.forEach((value,index) => {
-    if(puzzle[index] === 0 &&
-       value !== 0 &&
-       value !== solution[index]) {
-      wrong++;
-    }
-  });
-
-  if(wrong) {
-    showMessage(
-      wrong + " incorrect number(s) highlighted.",
-      "bad"
-    );
-  } else {
-    showMessage("All entered numbers are correct!", "good");
-  }
-
-  renderBoard();
-}
-
-/* MESSAGE */
-
-function showMessage(message,type="") {
-  $("message").textContent = message;
-  $("message").className = "message " + type;
-}
-
-/* COMPLETE GAME */
-
-function completeGame() {
-  clearInterval(timerInterval);
-
-  const seconds = elapsed +
-    Math.floor((Date.now() - started) / 1000);
-
-  const difficulty = $("difficulty").value;
-
-  const records = JSON.parse(
-    localStorage.getItem(BEST_KEY) || "{}"
-  );
-
-  if(!records[difficulty] || seconds < records[difficulty]) {
-    records[difficulty] = seconds;
-    localStorage.setItem(BEST_KEY,JSON.stringify(records));
-  }
-
-  updateStats();
-
-  $("winText").textContent =
-    "You solved the " + difficulty +
-    " puzzle in " + formatTime(seconds) +
-    " with " + mistakes + " mistake(s)!";
-
-  $("winModal").classList.add("show");
-
-  beep(880,0.2);
-
-  setTimeout(() => beep(1100,0.25),180);
-}
-
-/* START GAME */
-
-function startGame(daily = false) {
-  $("winModal").classList.remove("show");
-
-  const difficulty = $("difficulty").value;
-
-  let seed;
-
-  if(daily) {
-    const today = new Date();
-
-    seed = Number(
-      today.getFullYear() +
-      String(today.getMonth()+1).padStart(2,"0") +
-      String(today.getDate()).padStart(2,"0")
-    );
-  } else {
-    seed = Math.floor(Math.random() * 2147483647);
-  }
-
-  [puzzle,solution] = generatePuzzle(difficulty,seed);
-
-  grid = puzzle.slice();
-  selected = -1;
-  mistakes = 0;
-  elapsed = 0;
-  started = Date.now();
-
-  clearInterval(timerInterval);
-
-  timerInterval = setInterval(updateStats,1000);
-
-  $("gameTitle").textContent = daily
-    ? "Today's Daily Challenge"
-    : "New " + difficulty + " Puzzle";
-
-  $("difficultyLabel").textContent =
-    difficulty.toUpperCase() +
-    (daily ? " · DAILY" : "");
-
-  showMessage("Choose a square, then choose a number.");
-
-  renderBoard();
-  updateStats();
-  startMusic();
-}
-
-/* TOGGLE BUTTONS */
-
-function setupToggle(id,callback,initial=true) {
-  let state = initial;
-
-  $(id).addEventListener("click",() => {
-    state = !state;
-
-    $(id).classList.toggle("on",state);
-    callback(state);
-  });
-}
-
-setupToggle("hintToggle",value => hints = value);
-setupToggle("autoToggle",value => {
-  autoCheck = value;
-  renderBoard();
-});
-setupToggle("highlightToggle",value => {
-  highlight = value;
-  renderBoard();
-});
-setupToggle("effectsToggle",value => effects = value);
-setupToggle("musicToggle",value => {
-  music = value;
-  startMusic();
-});
-
-/* BUTTON EVENTS */
-
-$("newGame").addEventListener("click",() => startGame(false));
-$("daily").addEventListener("click",() => startGame(true));
-
-$("hint").addEventListener("click",giveHint);
-$("check").addEventListener("click",checkBoard);
-
-$("erase").addEventListener("click",() => enterNumber(0));
-
-$("restart").addEventListener("click",() => {
-  grid = puzzle.slice();
-  selected = -1;
-  mistakes = 0;
-  elapsed = 0;
-  started = Date.now();
-
-  renderBoard();
-  updateStats();
-
-  showMessage("Puzzle restarted.");
-});
-
-$("playNext").addEventListener("click",() => startGame(false));
-
-$("difficulty").addEventListener("change",() => startGame(false));
-
-$("soundBtn").addEventListener("click",() => {
-  sound = !sound;
-
-  $("soundBtn").textContent =
-    sound ? "♫ Sound: On" : "♫ Sound: Off";
-
-  if(sound) startMusic();
-  else stopMusic();
-});
-
-/* KEYBOARD SUPPORT */
-
-document.addEventListener("keydown",event => {
-  if(event.key >= "1" && event.key <= "9") {
-    enterNumber(Number(event.key));
-  }
-
-  if(event.key === "Backspace" ||
-     event.key === "Delete") {
-    enterNumber(0);
-  }
-
-  if(selected >= 0 &&
-     ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)) {
-
-    event.preventDefault();
-
-    let row = Math.floor(selected / 9);
-    let col = selected % 9;
-
-    if(event.key === "ArrowUp") row = (row + 8) % 9;
-    if(event.key === "ArrowDown") row = (row + 1) % 9;
-    if(event.key === "ArrowLeft") col = (col + 8) % 9;
-    if(event.key === "ArrowRight") col = (col + 1) % 9;
-
-    selected = row * 9 + col;
-    renderBoard();
-  }
-});
-
-/* INITIALIZE */
-
-$("dailyDate").textContent =
-  "Daily puzzle · " +
-  new Date().toLocaleDateString(undefined,{
-    weekday:"long",
-    month:"long",
-    day:"numeric"
-  });
-
-createNumberPad();
-startGame(false);
-</script>
-</body>
-</html>
